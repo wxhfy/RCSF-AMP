@@ -1,0 +1,102 @@
+paths:
+  data_root: ${SUCF_DATA_ROOT}
+  checkpoint_dir: outputs/local_run/checkpoints
+  log_dir: outputs/local_run/logs
+data:
+  extra_embeddings:
+    esm_amp:
+      attr: amp_embedding
+      path: ${SUCF_DATA_ROOT}/embeddings/amp_embedding
+      type: file
+    protbert:
+      attr: protbert_embedding
+      path: ${SUCF_DATA_ROOT}/embeddings/protbert_embedding
+      type: file
+    one_hot:
+      attr: one_hot_embedding
+      type: one_hot_from_x
+      dim: 21
+random_seed: 47
+model:
+  architecture:
+    hidden_dim: 512
+    dropout: 0.1
+    gvp_layers: 2
+    rgat_layers: 3
+    rgat_heads: 16
+    cross_attention_heads: 16
+    laplacian_k: 16
+    node_scalar_dim: 22
+    node_vector_dim: 1
+    edge_scalar_dim: 10
+    component_ablation: without_sgfn+without_bimamba+without_sequence_guidance
+    post_scgc_structure_source: calibrated
+    plddt_gate_init_threshold: 70.0
+    plddt_gate_init_slope: 10.0
+    plddt_gate_min: 0.15
+    sequence_anchor_mode: learned_blend
+    sequence_anchor_init: 0.98
+    plddt_gate_strength: 1.0
+  esm:
+    base_model_name_or_path: facebook/esm2_t36_3B_UR50D
+  sequence_inputs:
+    esm:
+      attr: amp_embedding
+      in_dim: 2560
+    protbert:
+      attr: protbert_embedding
+      in_dim: 1024
+    one_hot:
+      attr: one_hot_embedding
+      in_dim: 21
+training:
+  device: cuda:0
+  batch_size: 128
+  num_workers: 16
+  pin_memory: true
+  loss_config:
+    alignment_contrastive_temperature: 0.1
+    supervised_contrastive_temperature: 0.07
+    use_focal_loss: false
+    label_smoothing: 0.05
+  optimizer_params:
+    type: AdamW
+    weight_decay: 0.05
+  scheduler_params:
+    scheduler_type: cosine_annealing
+    min_lr_factor: 0.01
+  sub_stages:
+    '2.0':
+      name: SUCF Model Fine-tuning
+      epochs: 35
+      active_losses:
+      - activity
+      - supervised_contrastive
+      - alignment_contrastive
+      loss_weights:
+        activity: 1.0
+        alignment_contrastive: 0.3
+        supervised_contrastive: 0.8
+      optimizer:
+        lr: 1.68e-05
+      early_stopping:
+        enable: true
+        monitor: val_aupr
+        mode: max
+        patience: 15
+  initial_checkpoint:
+    path: ${SUCF_WARM_START_ROOT}/seed47/best_model_stage_2.0.pth
+sequence_warmstart_no_residual_gmin03_confirmation_metadata:
+  benchmark: benchmark2
+  seed: 47
+  variant: no_residual
+  sequence_anchor_init: 0.98
+  plddt_gate_min: 0.15
+  alignment_contrastive_weight: 0.3
+  source_checkpoint: ${SUCF_WARM_START_ROOT}/seed47/best_model_stage_2.0.pth
+  selection: validation_aupr
+  test_used_for_selection: false
+  confirmation_seeds:
+  - 37
+  - 47
+  fixed_before_confirmation: true

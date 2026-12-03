@@ -1,0 +1,27 @@
+{
+  "manifest_version": 1,
+  "dataset_role": "Processed local Benchmark 2 graph split used in final experiments",
+  "splits": {
+    "train": {
+      "file": "train.txt",
+      "total": 5474,
+      "amp": 2877,
+      "non_amp": 2597,
+      "sha256": "9e50bd5c4a0315629da6f8867e827dc797f552d2aba162dabdbce0f65aa06209"
+    },
+    "validation": {
+      "file": "val.txt",
+      "total": 1193,
+      "amp": 892,
+      "non_amp": 301,
+      "sha256": "15288e06657972c04d69beea87b52dcedcaff7d65c1c634912e02bad0ac20851"
+    },
+    "test": {
+      "file": "test.txt",
+      "total": 1550,
+      "amp": 894,
+      "non_amp": 656,
+      "sha256": "50e1c6e12607786bce2e95d5e739f3957cb3cb38ecf99241ce3ec952add929a6"
+    }
+  }
+}
